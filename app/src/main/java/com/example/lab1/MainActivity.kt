@@ -17,11 +17,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
-import com.example.lab1.screens.CatScreen
-import com.example.lab1.screens.DogScreen
+import com.example.lab1.Repositories.CatRepository
+import com.example.lab1.Repositories.DogRepository
+import com.example.lab1.screens.AnimalScreen
 import com.example.lab1.ui.theme.Lab1Theme
 
 class MainActivity : ComponentActivity() {
@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
 @PreviewScreenSizes
 @Composable
 fun Lab1App() {
-    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.CAT) }
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
@@ -60,9 +60,13 @@ fun Lab1App() {
     ) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             when(currentDestination){
-                AppDestinations.HOME -> {}
-                AppDestinations.CAT -> CatScreen(modifier = Modifier.padding(innerPadding))
-                AppDestinations.DOG -> DogScreen(modifier = Modifier.padding(innerPadding))
+                //AppDestinations.HOME -> {}
+                AppDestinations.CAT -> AnimalScreen(
+                    modifier = Modifier.padding(innerPadding),
+                repository = CatRepository())
+                AppDestinations.DOG -> AnimalScreen(
+                    modifier = Modifier.padding(innerPadding),
+                    repository = DogRepository())
             }
         }
     }
@@ -72,7 +76,7 @@ enum class AppDestinations(
     val label: String,
     val icon: Int,
 ) {
-    HOME(label = "Home", icon = R.drawable.ic_home),
+    //HOME(label = "Home", icon = R.drawable.ic_home),
     CAT(label = "Cat", R.drawable.ic_cat),
     DOG(label = "Dog", icon = R.drawable.ic_dog)
 

@@ -15,29 +15,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.lab1.ViewModels.AnimalViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.lab1.ViewModels.DogViewModel
+import com.example.lab1.Repositories.AnimalRepository
 
 @Composable
-fun DogScreen(modifier: Modifier,dogViewModel: DogViewModel = viewModel()){
+fun AnimalScreen(modifier: Modifier, viewModel: AnimalViewModel = viewModel(), repository: AnimalRepository){
 
-    val currentDog by dogViewModel.CurrentDog.collectAsStateWithLifecycle()
-    val currentDogImage by dogViewModel.CurrentDogImage.collectAsStateWithLifecycle()
+    viewModel.setAnimalRepository(repository)
+    val currentAnimal by viewModel.CurrentAnimal.collectAsStateWithLifecycle()
     Column(
         modifier = modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "ваша порода собаки: $currentDog",
-        )
-        Image(
-            painter = painterResource(currentDogImage),
-            contentDescription = null,
-            modifier = Modifier.size(300.dp)
+        val animal = currentAnimal
+        if(animal != null) {
+            Text(
+                text = "${viewModel.getLabelText()} ${animal.getName()}",
+            )
+            Image(
+                painter = painterResource(animal.getImage()),
+                contentDescription = null,
+                modifier = Modifier.size(300.dp)
 
-        )
+            )
+        }
         Button(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
-            onClick ={ dogViewModel.changeDog()}
+            onClick ={ viewModel.changeAnimal()}
         ){
             Text(
                 text = "Наступна порода"
