@@ -19,8 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.navigation.compose.rememberNavController
 import com.example.lab1.Repositories.CatRepository
 import com.example.lab1.Repositories.DogRepository
+import com.example.lab1.Routing.AppNavigation
 import com.example.lab1.screens.AnimalScreen
 import com.example.lab1.ui.theme.Lab1Theme
 
@@ -40,6 +42,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Lab1App() {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.CAT) }
+    val navController = rememberNavController()
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
@@ -61,12 +64,15 @@ fun Lab1App() {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             when(currentDestination){
                 //AppDestinations.HOME -> {}
-                AppDestinations.CAT -> AnimalScreen(
+                AppDestinations.CAT -> AppNavigation(
                     modifier = Modifier.padding(innerPadding),
-                repository = CatRepository())
+                    repository = CatRepository(),
+                )
                 AppDestinations.DOG -> AnimalScreen(
                     modifier = Modifier.padding(innerPadding),
-                    repository = DogRepository())
+                    repository = DogRepository(),
+                    onGreetingPageClick = {}
+                )
             }
         }
     }

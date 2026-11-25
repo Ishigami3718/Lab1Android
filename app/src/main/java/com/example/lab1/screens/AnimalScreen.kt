@@ -20,7 +20,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lab1.Repositories.AnimalRepository
 
 @Composable
-fun AnimalScreen(modifier: Modifier, viewModel: AnimalViewModel = viewModel(), repository: AnimalRepository){
+fun AnimalScreen(
+    modifier: Modifier,
+    viewModel: AnimalViewModel = viewModel(),
+    repository: AnimalRepository,
+    onGreetingPageClick: () -> Unit
+){
 
     viewModel.setAnimalRepository(repository)
     val currentAnimal by viewModel.CurrentAnimal.collectAsStateWithLifecycle()
@@ -45,6 +50,14 @@ fun AnimalScreen(modifier: Modifier, viewModel: AnimalViewModel = viewModel(), r
         ){
             Text(
                 text = "Наступна порода"
+            )
+        }
+        Button(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
+            onClick = onGreetingPageClick
+        ){
+            Text(
+                text = "Привітання"
             )
         }
     }
