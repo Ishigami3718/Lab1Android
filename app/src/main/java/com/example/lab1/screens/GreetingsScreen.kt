@@ -41,7 +41,7 @@ public fun GreetingsScreen(animalName: String,onBackClick: () -> Unit){
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = Arrangement.Center
     ) {
         Text("$animalName вітає вас")
     }

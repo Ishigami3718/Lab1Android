@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.lab1.Repositories.CatRepository
 import com.example.lab1.Repositories.DogRepository
@@ -67,10 +68,12 @@ fun Lab1App() {
                 AppDestinations.CAT -> AppNavigation(
                     modifier = Modifier.padding(innerPadding),
                     repository = CatRepository(),
+                    viewModel = viewModel(key = "catViewModel")
                 )
                 AppDestinations.DOG -> AnimalScreen(
                     modifier = Modifier.padding(innerPadding),
                     repository = DogRepository(),
+                    viewModel = viewModel(key = "dogViewModel"),
                     onGreetingPageClick = {}
                 )
             }

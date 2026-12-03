@@ -24,7 +24,6 @@ fun AppNavigation(
     viewModel: AnimalViewModel = viewModel()
 ) {
     val backStack = remember { mutableStateListOf<Route>(Route.Home) }
-    val currentAnimal = viewModel.CurrentAnimal.collectAsStateWithLifecycle()
 
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         NavDisplay(
@@ -42,8 +41,9 @@ fun AppNavigation(
                             modifier,
                             repository = repository,
                             onGreetingPageClick ={
-                                val animalName = currentAnimal.value?.getName().orEmpty()
-                                backStack.add(Route.Greetings(name = animalName))}
+                                val animalName = viewModel.CurrentAnimal.value?.getName().orEmpty()
+                                backStack.add(Route.Greetings(name = animalName))},
+                            viewModel = viewModel
 
                         )
                     }
