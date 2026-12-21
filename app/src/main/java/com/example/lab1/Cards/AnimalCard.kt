@@ -77,7 +77,7 @@ fun AnimalCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = animal.name.take(1).uppercase(),
+                    text = animal.cage.number.toString(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold
@@ -105,6 +105,13 @@ fun AnimalCard(
                 )
                 Text(
                     text = animal.animalType.label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "Кімната ${animal.cage.room.number}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f),
                     maxLines = 1,
