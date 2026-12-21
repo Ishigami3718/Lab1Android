@@ -16,6 +16,7 @@ import com.example.lab1.Repositories.AnimalRepository
 import com.example.lab1.ViewModels.AnimalViewModel
 import com.example.lab1.screens.AnimalScreen
 import com.example.lab1.screens.GreetingsScreen
+import kotlinx.coroutines.awaitAll
 
 @Composable
 fun AppNavigation(

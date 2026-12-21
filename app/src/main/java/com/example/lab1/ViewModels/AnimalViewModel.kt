@@ -4,20 +4,17 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lab1.Animal
 import com.example.lab1.App
 import com.example.lab1.Cat
 import com.example.lab1.Dog
+import com.example.lab1.Entities.RoomWithCages
 import com.example.lab1.Model.AnimalModel
 import com.example.lab1.Model.CageModel
 import com.example.lab1.Model.Listable
 import com.example.lab1.Model.RoomModel
-import com.example.lab1.Model.SpaceModel
-import com.example.lab1.Repositories.AnimalRepository
 import com.example.lab1.Repositories.AppRepository
-import com.example.lab1.Repositories.SpaceModelRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,7 +26,8 @@ class AnimalViewModel(private val application: Application): AndroidViewModel(ap
     private var _currentIndx: Int = 0;
     private var _listOfAnimals: List<Animal> =  emptyList()
 
-    private val appRepository: AppRepository = (application as App).appRepository
+    private val appRepository: AppRepository
+        get() = (application as App).appRepository
 
 
     public fun getLabelText(): String
@@ -51,12 +49,19 @@ class AnimalViewModel(private val application: Application): AndroidViewModel(ap
 
     }
 
-    val appLiveList: LiveData<List<Listable>>
-        field = MutableLiveData(emptyList())
+    private val _appLiveList = MutableLiveData<List<Listable>>(emptyList())
+    val appLiveList: LiveData<List<Listable>> = _appLiveList
 
     fun addAnimalsToDb() {
         viewModelScope.launch {
             appRepository.addAnimalsToDb(appRepository.getLocalAnimals())
+            getAllData()
+        }
+    }
+
+    fun addAnimals(animals: List<AnimalModel>){
+        viewModelScope.launch {
+            appRepository.addAnimalsToDb(animals)
             getAllData()
         }
     }
@@ -75,7 +80,8 @@ class AnimalViewModel(private val application: Application): AndroidViewModel(ap
         }
     }
     suspend fun getAllData() {
-        appLiveList.postValue(appRepository.getAllDataFromDb())
+        val data = appRepository.getAllDataFromDb()
+        _appLiveList.postValue(data)
     }
 
     fun clearDataInToDb() {
@@ -85,12 +91,20 @@ class AnimalViewModel(private val application: Application): AndroidViewModel(ap
         }
     }
 
-    fun deleteBook(animal: AnimalModel) {
+    fun deleteAnimal(animal: AnimalModel) {
         viewModelScope.launch {
             appRepository.deleteAnimal(animal)
             getAllData()
         }
     }
+
+    fun updateAnimal(animal: AnimalModel){
+        viewModelScope.launch {
+            appRepository.updateAnimalInDb(animal)
+            getAllData()
+        }
+    }
+
 
     fun deleteRoom(room: RoomModel) {
         viewModelScope.launch {
@@ -108,9 +122,9 @@ class AnimalViewModel(private val application: Application): AndroidViewModel(ap
 
     fun addAllLocalData() {
         viewModelScope.launch {
-            appRepository.addAnimalsToDb(appRepository.getLocalAnimals())
             appRepository.addRoomsToDb(appRepository.getLocalRooms())
             appRepository.addCagesToDb(appRepository.getLocalCages())
+            appRepository.addAnimalsToDb(appRepository.getLocalAnimals())
             getAllData()
         }
     }

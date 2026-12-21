@@ -1,7 +1,6 @@
 package com.example.lab1.Cards
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,31 +14,38 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lab1.Model.AnimalModel
 import com.example.lab1.Model.AnimalType
-import com.example.lab1.Model.Listable
-import com.example.lab1.Model.SpaceModel
+import com.example.lab1.Model.CageModel
+import com.example.lab1.Model.RoomModel
+import com.example.lab1.R
 
 @Composable
 fun AnimalCard(
     modifier: Modifier = Modifier,
+    onDeleteClick: (AnimalModel) -> Unit = {},
+    onUpdateClick: (AnimalModel) -> Unit = {},
     onClick: () -> Unit = {},
     animal: AnimalModel
 ) {
@@ -104,15 +110,33 @@ fun AnimalCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                val items = animal.previousSpaces.orEmpty()
+                val items = animal.previousCages.orEmpty()
                 if(isExpanded && items.isNotEmpty()){
                     Spacer(modifier = Modifier.height(16.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy((12.dp))) {
                         items(items = items){
-                                item ->  SpaceHorizontalCard(space = item)
+                                item ->  CageHorizontalCard(cage = item)
                         }
                     }
                 }
+            }
+            IconButton(
+                onClick = { onDeleteClick(animal) }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.delete),
+                    contentDescription = "Видалити",
+                    tint = MaterialTheme.colorScheme.error
+                )
+            }
+            IconButton(
+                onClick = { onUpdateClick(animal) }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.redact),
+                    contentDescription = "Оновити",
+                    tint = MaterialTheme.colorScheme.primary
+                )
             }
         }
     }
@@ -121,5 +145,6 @@ fun AnimalCard(
 @Preview
 @Composable
 fun PreviewAnimalCard() {
-    AnimalCard(animal = AnimalModel("Пушок", "Сіамський", AnimalType.Cat, previousSpaces = null))
+    AnimalCard(animal = AnimalModel("Пушок", "Сіамський", AnimalType.Cat, cage = CageModel(number = 1,
+        RoomModel(number = 1)), previousCages = null))
 }

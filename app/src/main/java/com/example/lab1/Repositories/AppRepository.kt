@@ -1,5 +1,6 @@
 package com.example.lab1.Repositories
 
+import com.example.lab1.Entities.RoomWithCages
 import com.example.lab1.Model.AnimalModel
 import com.example.lab1.Model.CageModel
 import com.example.lab1.Model.Listable
@@ -16,6 +17,8 @@ interface AppRepository {
 
     suspend fun getRoomsFromDb(): List<RoomModel>
     suspend fun getCagesFromDb(): List<CageModel>
+
+    suspend fun getRoomWithCages(id: Int): RoomWithCages
 
     suspend fun getAllDataFromDb(): List<Listable>
 

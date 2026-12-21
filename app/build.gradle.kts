@@ -69,6 +69,7 @@ dependencies {
 
 
 dependencies {
+    implementation(libs.androidx.compose.runtime.livedata)
     implementation(libs.androidx.navigation3.ui)
     val nav_version = "2.10.2"
 

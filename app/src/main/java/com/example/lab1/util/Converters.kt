@@ -8,6 +8,7 @@ import com.example.lab1.Entities.CageEntity
 import com.example.lab1.Entities.CageWithRoom
 import com.example.lab1.Entities.HistoryItemWithCageAndRoom
 import com.example.lab1.Entities.RoomEntity
+import com.example.lab1.Entities.RoomWithCages
 import com.example.lab1.Model.AnimalModel
 import com.example.lab1.Model.CageModel
 import com.example.lab1.Model.RoomModel
@@ -65,6 +66,17 @@ fun cageHistoryToCageModel(history: List<HistoryItemWithCageAndRoom>?): List<Cag
             id = cageWithRoom.cage.id,
             number = cageWithRoom.cage.number,
             room = cageWithRoom.room.toDomain()
+        )
+    }
+}
+
+fun RoomWithCages.toModel(): List<CageModel>{
+    val roomModel = this.room.toDomain()
+    return this.cage.map { cageEntity ->
+        CageModel(
+            id = cageEntity.id,
+            number = cageEntity.number,
+            room = roomModel
         )
     }
 }

@@ -1,14 +1,14 @@
 package com.example.lab1.Cards
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -19,18 +19,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.lab1.Model.AnimalModel
-import com.example.lab1.Model.AnimalType
-import com.example.lab1.Model.SpaceModel
+import com.example.lab1.Entities.RoomWithCages
+import com.example.lab1.Model.CageModel
+import com.example.lab1.Model.RoomModel
+import com.example.lab1.util.toModel
 
 @Composable
-fun SpaceCard(
+fun RoomCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    space: SpaceModel
+    room: RoomModel,
+    cages: List<CageModel>
 ) {
     Card(
         onClick = onClick,
@@ -56,32 +57,19 @@ fun SpaceCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = space.room.toString(),
+                    text = room.number.toString(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold
                 )
             }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Клітка номер ${space.cageNumber.toString()}",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
+            val items = cages
+            LazyRow(horizontalArrangement = Arrangement.spacedBy((12.dp))) {
+                items(items = items){
+                        item ->  CageHorizontalCard(cage = item)
+                }
             }
+
         }
     }
-}
-
-@Preview
-@Composable
-fun PreviewSpaceCard() {
-    SpaceCard(space = SpaceModel(1, 2))
 }

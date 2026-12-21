@@ -13,6 +13,7 @@ import com.example.lab1.Entities.AnimalWithCages
 import com.example.lab1.Entities.CageEntity
 import com.example.lab1.Entities.CageWithRoom
 import com.example.lab1.Entities.RoomEntity
+import com.example.lab1.Entities.RoomWithCages
 
 @Dao
 interface AppDao {
@@ -60,6 +61,10 @@ interface AppDao {
     @Transaction
     @Query("SELECT * FROM rooms ORDER BY number")
     suspend fun getRooms() : List<RoomEntity>
+
+    @Transaction
+    @Query("SELECT * FROM rooms WHERE id = :roomId")
+    suspend fun getRoomWithCagesById(roomId: Int) : RoomWithCages
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCage(cagesEntity: CageEntity)
