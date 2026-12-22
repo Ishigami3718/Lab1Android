@@ -6,14 +6,19 @@ import com.example.lab1.Entities.RoomWithCages
 import com.example.lab1.Model.AnimalModel
 import com.example.lab1.Model.AnimalType
 import com.example.lab1.Model.CageModel
+import com.example.lab1.Model.Customer
+import com.example.lab1.Model.Jewel
 import com.example.lab1.Model.Listable
+import com.example.lab1.Model.Order
 import com.example.lab1.Model.RoomModel
+import com.example.lab1.api.AppApi
+import com.example.lab1.dto.CustomerDto
+import com.example.lab1.dto.JewelDto
+import com.example.lab1.dto.OrderDto
 import com.example.lab1.util.toDomain
 import com.example.lab1.util.toEntity
 
-class AppRepositoryImpl(private val appDao: AppDao):AppRepository {
-
-
+class AppRepositoryImpl(private val appDao: AppDao,private val appApi: AppApi):AppRepository {
 
     val roomList: List<RoomModel> = listOf(
         RoomModel(number = 1,id = 1)
@@ -86,7 +91,14 @@ class AppRepositoryImpl(private val appDao: AppDao):AppRepository {
     }
 
     override suspend fun getAllDataFromDb(): List<Listable> {
-        return getAnimalsFromDb().plus(getCagesFromDb()).plus(getRoomsFromDb())
+        val jewels = getJewelsFromDb()
+        val customers = getCustomersFromDb()
+
+        val jewelsById = jewels.associateBy { it.id }
+        val customersById = customers.associateBy { it.id }
+        return getAnimalsFromDb().plus(getCagesFromDb()).plus(getRoomsFromDb()).
+                plus(jewels).plus(customers)
+                    .plus(getOrdersFromDb(jewelsById,customersById).filterNotNull())
     }
 
     override suspend fun updateAnimalInDb(animal: AnimalModel) {
@@ -128,10 +140,104 @@ class AppRepositoryImpl(private val appDao: AppDao):AppRepository {
         return cageList
     }
 
+    override suspend fun loadJewelsFromApi(): List<JewelDto> {
+
+        val response = appApi.getJewels()
+        var jewels = emptyList<JewelDto>()
+        response.onSuccess {
+            jewels = it
+        }.onFailure {
+                e ->
+            android.util.Log.e("API_ERR", "getJewels failed", e)
+        }
+        return jewels
+    }
+
+
+
+    override suspend fun loadOrdersFromApi(): List<OrderDto> {
+
+
+        val response = appApi.getOrders()
+        var orders = emptyList<OrderDto>()
+        response.onSuccess {
+            orders = it
+        }
+        return orders
+    }
+
+    override suspend fun loadCustomersFromApi(): List<CustomerDto> {
+
+        val response = appApi.getCustomers()
+        var customers = emptyList<CustomerDto>()
+        response.onSuccess {
+            customers = it
+        }
+        return customers
+    }
+
+    override suspend fun getJewelsFromDb(): List<Jewel> {
+        return appDao.getJewels().map {
+            it.toDomain()
+        }
+    }
+
+    override suspend fun getOrdersFromDb(jewelsById: Map<Int, Jewel>,
+                                         customersById: Map<Int, Customer>): List<Order?> {
+        return appDao.getOrders().map {
+            it.toDomain(jewelsById,customersById)
+        }
+    }
+
+    override suspend fun getCustomersFromDb(): List<Customer> {
+        return appDao.getCustomers().map {
+            it.toDomain()
+        }
+    }
+
     override suspend fun clearAllData() {
         appDao.delAllCages()
         appDao.delAllRooms()
         appDao.delAllAnimals()
+    }
+
+    override suspend fun addJewelsFromDto(dtos: List<JewelDto>) {
+        val entities = dtos
+            .map { it.toDomain() }
+            .map { it.toEntity() }
+
+        if (entities.isNotEmpty()) {
+            appDao.insertAllJewels(entities)
+        }
+    }
+
+    override suspend fun addCustomersFromDto(dtos: List<CustomerDto>) {
+        val entities = dtos
+            .map { it.toDomain() }
+            .map { it.toEntity() }
+
+        if (entities.isNotEmpty()) {
+            appDao.insertAllCustomers(entities)
+        }
+    }
+
+    override suspend fun addOrdersFromDto(
+        dtos: List<OrderDto>,
+        jewelsById: Map<Int, Jewel>?,
+        customersById: Map<Int, Customer>?
+    ) {
+        if (dtos.isEmpty()) return
+
+        val resolvedJewelsById = jewelsById ?: getJewelsFromDb().associateBy { it.id }
+        val resolvedCustomersById = customersById ?: getCustomersFromDb().associateBy { it.id }
+
+        val entities = dtos
+            .mapNotNull { it.toDomain(jewelsById = resolvedJewelsById, customersById =  resolvedCustomersById) }
+            .map { it.toEntity() }
+
+        if (entities.isNotEmpty()) {
+            appDao.insertAllOrders(entities)
+        }
     }
 
 }

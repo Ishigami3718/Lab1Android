@@ -10,8 +10,12 @@ import com.example.lab1.Entities.AnimalCagesHistory
 import com.example.lab1.Entities.AnimalEntity
 import com.example.lab1.Entities.CageEntity
 import com.example.lab1.Entities.RoomEntity
+import com.example.lab1.Entities.externalAPIEntities.CustomerEntity
+import com.example.lab1.Entities.externalAPIEntities.JewelEntity
+import com.example.lab1.Entities.externalAPIEntities.OrderEntity
 
-@Database(entities = [AnimalEntity::class, CageEntity::class, RoomEntity::class, AnimalCagesHistory::class], version = 1)
+@Database(entities = [AnimalEntity::class, CageEntity::class, RoomEntity::class,
+    AnimalCagesHistory::class, JewelEntity::class, OrderEntity::class, CustomerEntity::class], version = 2)
 abstract class AppDataBase : RoomDatabase() {
     abstract fun appDao(): AppDao
 

@@ -1,7 +1,5 @@
 package com.example.lab1.util
 
-import com.example.lab1.Animal
-import com.example.lab1.Entities.AnimalCagesHistory
 import com.example.lab1.Entities.AnimalEntity
 import com.example.lab1.Entities.AnimalWithCages
 import com.example.lab1.Entities.CageEntity
@@ -9,9 +7,18 @@ import com.example.lab1.Entities.CageWithRoom
 import com.example.lab1.Entities.HistoryItemWithCageAndRoom
 import com.example.lab1.Entities.RoomEntity
 import com.example.lab1.Entities.RoomWithCages
+import com.example.lab1.Entities.externalAPIEntities.CustomerEntity
+import com.example.lab1.Entities.externalAPIEntities.JewelEntity
+import com.example.lab1.Entities.externalAPIEntities.OrderEntity
 import com.example.lab1.Model.AnimalModel
 import com.example.lab1.Model.CageModel
+import com.example.lab1.Model.Customer
+import com.example.lab1.Model.Jewel
+import com.example.lab1.Model.Order
 import com.example.lab1.Model.RoomModel
+import com.example.lab1.dto.CustomerDto
+import com.example.lab1.dto.JewelDto
+import com.example.lab1.dto.OrderDto
 
 fun AnimalModel.toEntity() =
     AnimalEntity(
@@ -70,7 +77,7 @@ fun cageHistoryToCageModel(history: List<HistoryItemWithCageAndRoom>?): List<Cag
     }
 }
 
-fun RoomWithCages.toModel(): List<CageModel>{
+fun RoomWithCages.toDomain(): List<CageModel>{
     val roomModel = this.room.toDomain()
     return this.cage.map { cageEntity ->
         CageModel(
@@ -79,4 +86,91 @@ fun RoomWithCages.toModel(): List<CageModel>{
             room = roomModel
         )
     }
+}
+
+fun JewelDto.toDomain() =
+    Jewel(
+    id = this.id,
+        name = this.name,
+        type = this.type,
+        price = this.price
+
+    )
+
+fun CustomerDto.toDomain() =
+    Customer(
+        id = this.id,
+        name = this.name,
+        surname = this.surname,
+        discount = this.discount
+    )
+
+fun OrderDto.toDomain(
+    customersById: Map<Int, Customer>,
+    jewelsById: Map<Int, Jewel>
+): Order? {
+    val customer = customersById[this.customerId] ?: return null
+    val jewels = jewelsById[this.jewelId] ?: return null
+
+    return Order(
+        id = this.id,
+        customer = customer,
+        jewel = jewels,
+        isActual = this.isActual
+    )
+}
+
+fun Jewel.toEntity() =
+    JewelEntity(
+        id = this.id,
+        name = this.name,
+        type = this.type,
+        price = this.price
+    )
+
+fun Customer.toEntity() =
+    CustomerEntity(
+        id = this.id,
+        name = this.name,
+        surname = this.surname,
+        discount = this.discount
+    )
+
+fun Order.toEntity() =
+    OrderEntity(
+        id = this.id,
+        jewelId = this.jewel.id,
+        customerId = this.customer.id,
+        isActual = this.isActual
+    )
+
+fun JewelEntity.toDomain() =
+    Jewel(
+        id = this.id,
+        name = this.name,
+        type = this.type,
+        price = this.price
+    )
+
+fun CustomerEntity.toDomain() =
+    Customer(
+        id = this.id,
+        name = this.name,
+        surname = this.surname,
+        discount = this.discount
+    )
+
+fun OrderEntity.toDomain(
+    jewelsById: Map<Int, Jewel>,
+    customersById: Map<Int, Customer>
+): Order? {
+    val jewel = jewelsById[this.jewelId] ?: return null
+    val customer = customersById[this.customerId] ?: return null
+
+    return Order(
+        id = this.id,
+        jewel = jewel,
+        customer = customer,
+        isActual = this.isActual
+    )
 }

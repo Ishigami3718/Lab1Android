@@ -33,9 +33,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.lab1.ViewModels.AnimalViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lab1.Cards.AnimalCard
+import com.example.lab1.Cards.JewelCard
 import com.example.lab1.Cards.RoomCard
 import com.example.lab1.Model.AnimalModel
 import com.example.lab1.Model.CageModel
+import com.example.lab1.Model.Customer
+import com.example.lab1.Model.Jewel
+import com.example.lab1.Model.Order
 import com.example.lab1.Model.RoomModel
 import com.example.lab1.R
 import com.example.lab1.Repositories.AnimalRepository
@@ -84,6 +88,9 @@ fun AnimalScreen(
                         is RoomModel -> RoomCard(
                             room = item,
                             cages = allCages.filter { it.room.id == item.id })
+                        is Jewel -> JewelCard(modifier,item)
+                        is Customer -> {}
+                        is Order -> {}
                     }
                 }
             }
@@ -96,6 +103,20 @@ fun AnimalScreen(
         ) {
             Icon(
                 painter = painterResource(R.drawable.create),
+                contentDescription = "Додати",
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+        FloatingActionButton(
+            onClick = {android.util.Log.d("LAB1_DEBUG", "FAB clicked")
+                viewModel.loadAllDataFromApiToDb()
+            },
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(16.dp)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.api),
                 contentDescription = "Додати",
                 tint = MaterialTheme.colorScheme.primary
             )

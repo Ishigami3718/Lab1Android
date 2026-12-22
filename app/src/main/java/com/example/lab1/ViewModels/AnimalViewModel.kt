@@ -12,6 +12,8 @@ import com.example.lab1.Dog
 import com.example.lab1.Entities.RoomWithCages
 import com.example.lab1.Model.AnimalModel
 import com.example.lab1.Model.CageModel
+import com.example.lab1.Model.Customer
+import com.example.lab1.Model.Jewel
 import com.example.lab1.Model.Listable
 import com.example.lab1.Model.RoomModel
 import com.example.lab1.Repositories.AppRepository
@@ -25,6 +27,9 @@ class AnimalViewModel(private val application: Application): AndroidViewModel(ap
 
     private var _currentIndx: Int = 0;
     private var _listOfAnimals: List<Animal> =  emptyList()
+
+    var jewelsById: Map<Int, Jewel> = emptyMap()
+    var customersById: Map<Int, Customer> = emptyMap()
 
     private val appRepository: AppRepository
         get() = (application as App).appRepository
@@ -126,6 +131,34 @@ class AnimalViewModel(private val application: Application): AndroidViewModel(ap
             appRepository.addCagesToDb(appRepository.getLocalCages())
             appRepository.addAnimalsToDb(appRepository.getLocalAnimals())
             getAllData()
+        }
+    }
+
+    fun loadAllDataFromApiToDb() {
+        android.util.Log.d("LAB1_DEBUG", "loadAllDataFromApiToDb start")
+        viewModelScope.launch {
+            try {
+            val jewels = appRepository.loadJewelsFromApi()
+                android.util.Log.d("LAB1_DEBUG", "jewels=${jewels.size}")
+            val customers = appRepository.loadCustomersFromApi()
+            val orders = appRepository.loadOrdersFromApi()
+
+            appRepository.addJewelsFromDto(jewels)
+            appRepository.addCustomersFromDto(customers)
+
+            jewelsById = appRepository.getJewelsFromDb().associateBy { it.id }
+            customersById = appRepository.getCustomersFromDb().associateBy { it.id }
+
+            appRepository.addOrdersFromDto(
+                dtos = orders,
+                jewelsById = jewelsById,
+                customersById = customersById
+            )
+
+            getAllData()}
+            catch(e: Exception){
+                android.util.Log.e("LAB1_DEBUG", "sync failed", e)
+            }
         }
     }
 }

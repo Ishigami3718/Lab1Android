@@ -14,6 +14,9 @@ import com.example.lab1.Entities.CageEntity
 import com.example.lab1.Entities.CageWithRoom
 import com.example.lab1.Entities.RoomEntity
 import com.example.lab1.Entities.RoomWithCages
+import com.example.lab1.Entities.externalAPIEntities.CustomerEntity
+import com.example.lab1.Entities.externalAPIEntities.JewelEntity
+import com.example.lab1.Entities.externalAPIEntities.OrderEntity
 
 @Dao
 interface AppDao {
@@ -87,4 +90,35 @@ interface AppDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertHistory(history: AnimalCagesHistory)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertJewel(jewelEntity: JewelEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllJewels(jewelsEntity: List<JewelEntity>)
+
+    @Transaction
+    @Query("SELECT * FROM jewels")
+    suspend fun getJewels() : List<JewelEntity>
+
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertOrder(orderEntity: OrderEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllOrders(ordersEntity: List<OrderEntity>)
+
+    @Transaction
+    @Query("SELECT * FROM orders")
+    suspend fun getOrders() : List<OrderEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCustomer(customerEntity: CustomerEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllCustomers(customerEntity: List<CustomerEntity>)
+
+    @Transaction
+    @Query("SELECT * FROM customers")
+    suspend fun getCustomers() : List<CustomerEntity>
 }
